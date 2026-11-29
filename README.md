@@ -282,7 +282,7 @@ npm install
 npm run dev
 ```
 
-浏览器访问 `http://localhost:5173`。
+浏览器访问 `http://localhost:4173`。
 
 ### Demo Accounts
 
