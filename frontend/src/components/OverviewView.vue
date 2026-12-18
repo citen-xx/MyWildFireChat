@@ -16,10 +16,13 @@
           <p class="overview-lead">
             基于 Vue 3 与 Spring Boot 构建的即时通讯演示，覆盖实时消息、可靠投递、断线重连和群组会话。
           </p>
-          <button type="button" class="primary-button overview-cta" @click="emit('startDemo')">
-            开始体验
-            <span aria-hidden="true">→</span>
-          </button>
+          <div class="overview-hero-actions">
+            <button type="button" class="primary-button overview-cta" @click="emit('startDemo')">
+              开始体验
+              <span aria-hidden="true">→</span>
+            </button>
+            <a class="nav-action" href="#message-flow">查看消息流转 ↓</a>
+          </div>
           <p class="overview-caption">无需注册 · 提供可直接使用的演示账号</p>
         </div>
 
@@ -47,7 +50,7 @@
             <p class="eyebrow">核心能力</p>
             <h2 id="feature-heading">从连接到消息交付</h2>
           </div>
-          <span>四项功能均可在线体验</span>
+          <span>消息投递与多设备会话</span>
         </div>
 
         <div class="feature-grid">
@@ -71,8 +74,15 @@
             <h3>群组会话</h3>
             <p>支持创建群聊、查看成员，并进行群内消息交流。</p>
           </article>
+          <article class="feature-card">
+            <span class="feature-index">05</span>
+            <h3>多设备登录</h3>
+            <p>同一账号可在多台设备在线，消息按设备投递并独立确认。</p>
+          </article>
         </div>
       </section>
+
+      <MessageFlowDemo @start-demo="emit('startDemo')" />
 
       <footer class="overview-footer">
         <span>技术栈</span>
@@ -92,7 +102,44 @@
 </template>
 
 <script setup lang="ts">
+import MessageFlowDemo from './MessageFlowDemo.vue';
+
 const emit = defineEmits<{
   startDemo: [];
 }>();
 </script>
+
+<style scoped>
+.feature-grid {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.overview-hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.overview-hero-actions a {
+  color: #1d4ed8;
+  text-decoration: none;
+  border: 1px solid #bfdbfe;
+  font-size: 14px;
+}
+
+.overview-hero-actions a:hover {
+  background: #eff6ff;
+}
+
+.overview-hero-actions a:focus-visible {
+  outline: 3px solid #bfdbfe;
+  outline-offset: 2px;
+}
+
+@media (max-width: 540px) {
+  .feature-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+</style>
