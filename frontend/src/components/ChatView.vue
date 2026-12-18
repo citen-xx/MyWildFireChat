@@ -11,6 +11,15 @@
       </div>
     </header>
 
+    <details class="demo-guide" open>
+      <summary>1 分钟快速体验</summary>
+      <ol>
+        <li>在另一个浏览器窗口打开本站，选择不同的演示账号登录。</li>
+        <li>回到当前窗口，在左侧选择对方账号，发送一条消息。</li>
+        <li>查看对方窗口的实时消息，以及当前消息的发送状态。</li>
+      </ol>
+    </details>
+
     <section class="chat-layout">
       <aside class="sidebar">
         <div class="pane-tabs">

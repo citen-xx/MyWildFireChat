@@ -185,7 +185,7 @@ button:disabled {
 .chat-shell {
   min-height: 100vh;
   display: grid;
-  grid-template-rows: 56px 1fr;
+  grid-template-rows: 56px auto minmax(0, 1fr);
 }
 
 .topbar {
@@ -207,6 +207,32 @@ button:disabled {
 
 .top-actions {
   justify-content: flex-end;
+}
+
+.demo-guide {
+  margin: 12px 20px;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+.demo-guide summary {
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.demo-guide ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0 18px 14px 36px;
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .status {
@@ -416,6 +442,15 @@ button:disabled {
 
   .topbar {
     padding: 0 12px;
+  }
+
+  .demo-guide {
+    margin: 10px 12px;
+  }
+
+  .demo-guide ol {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 
   .composer {
