@@ -1,10 +1,22 @@
 <template>
-  <LoginView v-if="!currentUser" @authenticated="setCurrentUser" />
-  <ChatView v-else :current-user="currentUser" @logout="currentUser = null" />
+  <OverviewView v-if="page === 'overview'" @start-demo="startDemo" />
+  <LoginView
+    v-else-if="page === 'login'"
+    @authenticated="setCurrentUser"
+    @show-overview="showOverview"
+  />
+  <ChatView
+    v-if="currentUser"
+    v-show="page === 'chat'"
+    :current-user="currentUser"
+    @logout="logout"
+    @show-overview="showOverview"
+  />
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import OverviewView from './components/OverviewView.vue';
 import LoginView from './components/LoginView.vue';
 import ChatView from './components/ChatView.vue';
 import type { LoginResult } from './types/im';
@@ -23,8 +35,23 @@ const currentUser = ref<LoginResult | null>(
       }
     : null,
 );
+const page = ref<'overview' | 'login' | 'chat'>(currentUser.value ? 'chat' : 'overview');
 
 function setCurrentUser(user: LoginResult) {
   currentUser.value = user;
+  page.value = 'chat';
+}
+
+function startDemo() {
+  page.value = currentUser.value ? 'chat' : 'login';
+}
+
+function showOverview() {
+  page.value = 'overview';
+}
+
+function logout() {
+  currentUser.value = null;
+  page.value = 'login';
 }
 </script>

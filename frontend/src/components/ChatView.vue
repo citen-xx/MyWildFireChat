@@ -2,12 +2,13 @@
   <main class="chat-shell">
     <header class="topbar">
       <div>
-        <strong>My IM</strong>
+        <strong>即时通讯演示</strong>
         <span>{{ currentUser.username }} #{{ currentUser.userId }}</span>
       </div>
       <div class="top-actions">
-        <span class="status" :class="status.toLowerCase()">{{ status }}</span>
-        <button type="button" @click="logout">Logout</button>
+        <span class="status" :class="status.toLowerCase()">{{ statusLabel }}</span>
+        <button type="button" @click="emit('showOverview')">项目介绍</button>
+        <button type="button" @click="logout">退出登录</button>
       </div>
     </header>
 
@@ -24,15 +25,15 @@
       <aside class="sidebar">
         <div class="pane-tabs">
           <button type="button" class="tab-button" :class="{ active: activePane === 'DIRECT' }" @click="activePane = 'DIRECT'">
-            Direct
+            单聊
           </button>
           <button type="button" class="tab-button" :class="{ active: activePane === 'GROUP' }" @click="activePane = 'GROUP'">
-            Groups
+            群聊
           </button>
         </div>
 
         <template v-if="activePane === 'DIRECT'">
-          <p class="section-title">Demo Users</p>
+          <p class="section-title">演示用户</p>
           <button
             v-for="user in directRecipients"
             :key="user.userId"
@@ -46,17 +47,17 @@
         </template>
 
         <template v-else>
-          <p class="section-title">Create Group</p>
-          <input v-model="groupName" class="group-input" placeholder="Group name" />
+          <p class="section-title">创建群聊</p>
+          <input v-model="groupName" class="group-input" placeholder="请输入群聊名称" />
           <label v-for="user in groupCandidates" :key="user.userId" class="group-check">
             <input v-model="groupMemberIds" type="checkbox" :value="user.userId" />
             <span>{{ user.label }}</span>
           </label>
           <button type="button" class="group-action" :disabled="!canCreateGroup" @click="createGroup">
-            Create Group
+            创建群聊
           </button>
 
-          <p class="section-title">My Groups</p>
+          <p class="section-title">我的群聊</p>
           <button
             v-for="group in groups"
             :key="group.groupId"
@@ -68,8 +69,8 @@
             {{ group.groupName }} · {{ group.memberCount }}
           </button>
           <div v-if="selectedGroup" class="group-actions">
-            <button v-if="selectedGroup.role === 'OWNER'" type="button" @click="disbandSelectedGroup">Disband</button>
-            <button v-else type="button" @click="leaveSelectedGroup">Leave</button>
+            <button v-if="selectedGroup.role === 'OWNER'" type="button" @click="disbandSelectedGroup">解散群聊</button>
+            <button v-else type="button" @click="leaveSelectedGroup">退出群聊</button>
           </div>
         </template>
       </aside>
@@ -83,11 +84,11 @@
         <div class="messages">
           <p v-if="status === 'Syncing'" class="syncing-text">正在同步历史消息...</p>
           <p v-if="activePane === 'GROUP' && selectedGroup" class="group-meta">
-            Members: {{ selectedGroup.memberCount }} · {{ selectedGroup.role }}
+            群成员：{{ selectedGroup.memberCount }} 人 · {{ roleLabel(selectedGroup.role) }}
           </p>
           <div v-if="activePane === 'GROUP' && groupMembers.length > 0" class="group-member-list">
             <span v-for="member in groupMembers" :key="member.userId">
-              {{ member.username || `User ${member.userId}` }} · {{ member.role }}
+              {{ member.username || `用户 ${member.userId}` }} · {{ roleLabel(member.role) }}
             </span>
           </div>
           <div
@@ -102,15 +103,15 @@
               </div>
               <div>{{ message.content }}</div>
               <div v-if="message.senderId === currentUser.userId" class="message-status">
-                {{ message.status }}
+                {{ messageStatusLabel(message.status) }}
               </div>
             </div>
           </div>
         </div>
 
         <form class="composer" @submit.prevent="send">
-          <input v-model="draft" placeholder="Type a message..." />
-          <button type="submit" :disabled="!canSend">Send</button>
+          <input v-model="draft" placeholder="请输入消息..." />
+          <button type="submit" :disabled="!canSend">发送</button>
         </form>
       </section>
     </section>
@@ -140,12 +141,13 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   logout: [];
+  showOverview: [];
 }>();
 
 const demoUsers: DemoUser[] = [
-  { userId: 1001, username: 'alice', label: 'Alice' },
-  { userId: 1002, username: 'bob', label: 'Bob' },
-  { userId: 1003, username: 'charlie', label: 'Charlie' },
+  { userId: 1001, username: 'alice', label: '爱丽丝' },
+  { userId: 1002, username: 'bob', label: '鲍勃' },
+  { userId: 1003, username: 'charlie', label: '查理' },
 ];
 
 const SYNC_PAGE_LIMIT = 100;
@@ -176,6 +178,13 @@ const hasConversationTarget = computed(() =>
   activePane.value === 'DIRECT' ? Boolean(selectedUser.value) : Boolean(selectedGroup.value),
 );
 const canSend = computed(() => status.value === 'Online' && draft.value.trim().length > 0 && hasConversationTarget.value);
+const statusLabel = computed(() => ({
+  Connecting: '连接中',
+  Online: '在线',
+  Offline: '离线',
+  Reconnecting: '正在重连',
+  Syncing: '正在同步',
+})[status.value]);
 const visibleMessages = computed(() => {
   if (activePane.value === 'GROUP') {
     const conversationId = selectedGroup.value?.conversationId;
@@ -192,15 +201,15 @@ const visibleMessages = computed(() => {
 });
 const conversationTitle = computed(() => {
   if (activePane.value === 'GROUP' && selectedGroup.value) {
-    return `Group: ${selectedGroup.value.groupName}`;
+    return `群聊：${selectedGroup.value.groupName}`;
   }
-  return `Chat with ${selectedUser.value.label}`;
+  return `与${selectedUser.value.label}聊天`;
 });
 const conversationSubTitle = computed(() => {
   if (activePane.value === 'GROUP' && selectedGroup.value) {
-    return `groupId: ${selectedGroup.value.groupId} · conversationId: ${selectedGroup.value.conversationId}`;
+    return `群聊 ID：${selectedGroup.value.groupId} · 会话 ID：${selectedGroup.value.conversationId}`;
   }
-  return `receiverId: ${selectedUser.value.userId}`;
+  return `接收者 ID：${selectedUser.value.userId}`;
 });
 
 onMounted(() => {
@@ -619,13 +628,26 @@ function getDeviceId() {
 
 function senderName(userId: number) {
   if (userId === props.currentUser.userId) {
-    return 'Me';
+    return '我';
   }
-  return demoUsers.find((user) => user.userId === userId)?.label ?? `User ${userId}`;
+  return demoUsers.find((user) => user.userId === userId)?.label ?? `用户 ${userId}`;
 }
 
 function formatTime(timestamp: number) {
-  return new Date(timestamp).toLocaleTimeString();
+  return new Date(timestamp).toLocaleTimeString('zh-CN');
+}
+
+function roleLabel(role: GroupSummary['role'] | GroupMemberView['role']) {
+  return role === 'OWNER' ? '群主' : '成员';
+}
+
+function messageStatusLabel(messageStatus: ChatMessage['status']) {
+  return {
+    sending: '发送中',
+    sent: '已发送',
+    received: '已接收',
+    failed: '发送失败',
+  }[messageStatus];
 }
 
 function directRecipientsDefault() {

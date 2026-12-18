@@ -2,29 +2,30 @@
   <main class="login-shell">
     <form class="login-panel" @submit.prevent="submit">
       <header class="login-heading">
-        <p class="eyebrow">Enterprise IM Demo</p>
-        <h1>My IM</h1>
+        <button type="button" class="back-link" @click="emit('showOverview')">← 项目功能介绍</button>
+        <p class="eyebrow">在线演示</p>
+        <h1>登录即时通讯</h1>
         <p>登录后可使用单聊、群聊和断线同步演示。</p>
       </header>
 
       <label>
-        Username
-        <input v-model="username" autocomplete="username" placeholder="Enter username" required />
+        用户名
+        <input v-model="username" autocomplete="username" placeholder="请输入用户名" required />
       </label>
       <label>
-        Password
-        <input v-model="password" type="password" autocomplete="current-password" placeholder="Enter password" required />
+        密码
+        <input v-model="password" type="password" autocomplete="current-password" placeholder="请输入密码" required />
       </label>
 
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <button type="submit" class="primary-button" :disabled="loading">
-        {{ loading ? 'Logging in...' : 'Login' }}
+        {{ loading ? '正在登录...' : '登录' }}
       </button>
 
-      <section class="demo-accounts" aria-label="Demo accounts">
+      <section class="demo-accounts" aria-label="演示账号">
         <div class="demo-accounts-header">
-          <strong>Demo Accounts</strong>
-          <span>Click to fill</span>
+          <strong>演示账号</strong>
+          <span>点击账号自动填入</span>
         </div>
         <button
           v-for="account in demoAccounts"
@@ -52,6 +53,7 @@ import type { LoginResult } from '../types/im';
 
 const emit = defineEmits<{
   authenticated: [result: LoginResult];
+  showOverview: [];
 }>();
 
 const username = ref('alice');
@@ -59,9 +61,9 @@ const password = ref('password123');
 const loading = ref(false);
 const error = ref('');
 const demoAccounts = [
-  { name: 'Alice', username: 'alice', password: 'password123' },
-  { name: 'Bob', username: 'bob', password: 'password123' },
-  { name: 'Charlie', username: 'charlie', password: 'password123' },
+  { name: '爱丽丝', username: 'alice', password: 'password123' },
+  { name: '鲍勃', username: 'bob', password: 'password123' },
+  { name: '查理', username: 'charlie', password: 'password123' },
 ];
 
 function selectDemoAccount(nextUsername: string) {
@@ -80,7 +82,7 @@ async function submit() {
     sessionStorage.setItem('im.username', result.username);
     emit('authenticated', result);
   } catch {
-    error.value = 'Login failed';
+    error.value = '登录失败，请检查演示账号或网络连接';
   } finally {
     loading.value = false;
   }
